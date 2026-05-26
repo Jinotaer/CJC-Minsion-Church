@@ -15,7 +15,15 @@ class BibleVerse extends Model
         'chapter',
         'verse',
         'verse_text',
+        'is_featured',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_featured' => 'boolean',
+        ];
+    }
 
     public function getRouteKeyName(): string
     {

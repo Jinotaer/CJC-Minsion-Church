@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Models\Role;
+use App\Support\PermissionRegistry;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -15,20 +16,23 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create admin role if it doesn't exist
-        $adminRole = Role::firstOrCreate(
+        $adminRole = Role::updateOrCreate(
             ['name' => 'admin'],
-            ['description' => 'Administrator with full access']
+            [
+                'description' => 'Administrator with full access',
+                'status' => 'active',
+                'permissions' => PermissionRegistry::ids(),
+            ]
         );
 
-        // Create admin user
-        $admin = User::firstOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@cjcmission.com'],
             [
                 'name' => 'Admin User',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
                 'role_id' => $adminRole->id,
+                'status' => 'active',
             ]
         );
 

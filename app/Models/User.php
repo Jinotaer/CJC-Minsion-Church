@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Models\Concerns\HasUuids;
+use App\Support\PermissionRegistry;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -147,7 +148,13 @@ class User extends Authenticatable
      */
     public function hasRole(string ...$roles): bool
     {
-        $roleName = strtolower($this->role?->name ?? '');
+        $role = $this->relationLoaded('role') ? $this->role : $this->role()->first();
+
+        if (! $role || $role->status !== 'active') {
+            return false;
+        }
+
+        $roleName = strtolower($role->name);
 
         foreach ($roles as $role) {
             if ($roleName !== '' && $roleName === strtolower($role)) {
@@ -164,5 +171,76 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    public function permissionIds(): array
+    {
+        $role = $this->relationLoaded('role') ? $this->role : $this->role()->first();
+
+        if (! $role || $role->status !== 'active') {
+            return [];
+        }
+
+        if (strtolower($role->name) === 'admin') {
+            return PermissionRegistry::ids();
+        }
+
+        return $role->permissionIds();
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->permissionIds(), true);
+    }
+
+    public function hasAnyPermission(string ...$permissions): bool
+    {
+        if ($permissions === []) {
+            return true;
+        }
+
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function hasAllPermissions(string ...$permissions): bool
+    {
+        if ($permissions === []) {
+            return true;
+        }
+
+        foreach ($permissions as $permission) {
+            if (! $this->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function preferredLandingRouteName(): string
+    {
+        foreach ([
+            'dashboard.view' => 'dashboard',
+            'users.view' => 'admin.users',
+            'roles.view' => 'admin.roles',
+            'bible_verses.view' => 'admin.bible-verses',
+        ] as $permission => $routeName) {
+            if ($this->hasPermission($permission)) {
+                return $routeName;
+            }
+        }
+
+        return 'profile.edit';
+    }
+
+    public function preferredLandingRoute(array $parameters = [], bool $absolute = false): string
+    {
+        return route($this->preferredLandingRouteName(), $parameters, $absolute);
     }
 }

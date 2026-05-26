@@ -24,19 +24,18 @@ import {
 } from 'lucide-react';
 
 const navigation = [
-  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-  { name: 'Users', href: '/admin/users', icon: Users },
-  { name: 'Roles', href: '/admin/roles', icon: UserCog },
-  { name: 'Sermons', href: '/admin/sermons', icon: BookOpen },
-  { name: 'Events', href: '/admin/events', icon: Calendar },
-  { name: 'Ministries', href: '/admin/ministries', icon: Church },
-  { name: 'Prayer Requests', href: '/admin/prayer-requests', icon: MessageSquare },
-  { name: 'Galleries', href: '/admin/galleries', icon: Image },
-  { name: 'Announcements', href: '/admin/announcements', icon: Megaphone },
-  { name: 'Contacts', href: '/admin/contacts', icon: Mail },
-  { name: 'Livestreams', href: '/admin/livestreams', icon: Video },
-  { name: 'Bible Verses', href: '/admin/bible-verses', icon: BookMarked },
-  { name: 'Settings', href: '/admin/settings', icon: Settings },
+  { name: 'Dashboard', href: '/users/dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
+  { name: 'Sermons', href: '/users/sermons', icon: BookOpen, permission: 'sermons.view' },
+  { name: 'Events', href: '/users/events', icon: Calendar, permission: 'events.view' },
+  { name: 'Ministries', href: '/users/ministries', icon: Church, permission: 'ministries.view' },
+  { name: 'Prayer Requests', href: '/users/prayer-requests', icon: MessageSquare, permission: 'prayers.view' },
+  { name: 'Galleries', href: '/users/galleries', icon: Image, permission: 'galleries.view' },
+  { name: 'Announcements', href: '/users/announcements', icon: Megaphone, permission: 'announcements.view' },
+  { name: 'Contacts', href: '/users/contacts', icon: Mail, permission: 'contacts.view' },
+  { name: 'Livestreams', href: '/users/livestreams', icon: Video, permission: 'livestreams.view' },
+  { name: 'Bible Verses', href: '/users/bible-verses', icon: BookMarked, permission: 'bible_verses.view' },
+  { name: 'Users', href: '/users/users', icon: Users, permission: 'users.view' },
+  { name: 'Roles', href: '/users/roles', icon: UserCog, permission: 'roles.view' },
 ];
 
 export default function AdminLayout({ children, header }) {
@@ -45,6 +44,10 @@ export default function AdminLayout({ children, header }) {
   const [notificationOpen, setNotificationOpen] = useState(false);
   const { auth } = usePage().props;
   const pathname = usePage().url;
+  const permissions = auth?.permissions ?? [];
+  const visibleNavigation = navigation.filter(
+    (item) => !item.permission || permissions.includes(item.permission),
+  );
 
   const notifications = [
     { id: 1, message: 'New prayer request submitted', time: '5 min ago', unread: true },
@@ -64,27 +67,27 @@ export default function AdminLayout({ children, header }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform bg-[#12097f] transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform bg-white border-r border-zinc-200 transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
-          <div className="flex h-16 items-center gap-3 border-b border-white/10 px-6">
-            <ApplicationLogo className="h-10 w-10 rounded-full" />
+          <div className="flex h-20 items-center gap-3 px-6 py-6 mt-2">
+            <ApplicationLogo className="h-14 w-14 rounded-full" />
             <div className="flex flex-col leading-tight">
-              <span className="font-serif text-base font-semibold text-white">
+              <span className="font-serif text-base font-semibold text-[#12097f]">
                 CJC Mission
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-white/60">
+              {/* <span className="text-[10px] uppercase tracking-wider text-zinc-500">
                 Admin Panel
-              </span>
+              </span> */}
             </div>
           </div>
 
           {/* Navigation */}
           <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-            {navigation.map((item) => {
+            {visibleNavigation.map((item) => {
               const Icon = item.icon;
               const isActive = pathname.startsWith(item.href);
               return (
@@ -93,8 +96,8 @@ export default function AdminLayout({ children, header }) {
                   href={item.href}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                     isActive
-                      ? 'bg-white/10 text-white'
-                      : 'text-white/70 hover:bg-white/5 hover:text-white'
+                      ? 'bg-[#12097f] text-white'
+                      : 'text-zinc-700 hover:bg-zinc-100'
                   }`}
                 >
                   <Icon className="h-5 w-5" />
@@ -104,48 +107,6 @@ export default function AdminLayout({ children, header }) {
             })}
           </nav>
 
-          {/* User section */}
-          <div className="border-t border-white/10 p-4">
-            <div className="relative">
-              <button
-                onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
-                  <span className="text-xs font-semibold text-white">
-                    {auth.user?.name?.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-                <div className="flex-1 text-left">
-                  <div className="text-sm font-semibold text-white">
-                    {auth.user?.name}
-                  </div>
-                  <div className="text-xs text-white/50">{auth.user?.email}</div>
-                </div>
-                <ChevronDown className={`h-4 w-4 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {userMenuOpen && (
-                <div className="mt-2 space-y-1">
-                  <Link
-                    href="/profile"
-                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-white"
-                  >
-                    Profile
-                  </Link>
-                  <Link
-                    href="/logout"
-                    method="post"
-                    as="button"
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Logout
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </aside>
 
@@ -241,7 +202,7 @@ export default function AdminLayout({ children, header }) {
                     <div className="text-sm font-semibold text-zinc-900">
                       {auth.user?.name}
                     </div>
-                    <div className="text-xs text-zinc-500">Administrator</div>
+                    <div className="text-xs text-zinc-500">{auth.role ?? 'No role assigned'}</div>
                   </div>
                   <ChevronDown className="hidden h-4 w-4 text-zinc-500 lg:block" />
                 </button>

@@ -2,24 +2,28 @@ import { Head } from "@inertiajs/react";
 
 import { Header } from "@/Layouts/Topbar";
 import { Footer } from "@/Layouts/Footer";
-import { devotionals, verseOfTheDay } from "@/data/site";
+import { devotionals, verseOfTheDay as fallbackVerseOfTheDay } from "@/data/site";
 import heroImg from "@/assets/hero-worship.jpg";
 import devoImg from "@/assets/devotional.jpg";
 
 const sectionLabelClass =
     "text-xs font-bold uppercase tracking-[0.24em] text-[#d90f14]";
 
-export default function DevotionalPage() {
+export default function DevotionalPage({
+    verseOfTheDay = fallbackVerseOfTheDay,
+}) {
+    const currentVerseOfTheDay = verseOfTheDay ?? fallbackVerseOfTheDay;
+
     return (
         <>
-            <Head title="Devotional — CJC Mission Church">
+            <Head title="Devotional - CJC Mission Church">
                 <meta
                     name="description"
                     content="Daily verses, scripture highlights and devotional reflections to feed your spirit."
                 />
                 <meta
                     property="og:title"
-                    content="Devotional — CJC Mission Church"
+                    content="Devotional - CJC Mission Church"
                 />
                 <meta
                     property="og:description"
@@ -31,7 +35,6 @@ export default function DevotionalPage() {
                 <Header />
 
                 <main>
-                    {/* HERO SECTION SIMILAR TO HOME */}
                     <section className="relative isolate min-h-[calc(70vh-4rem)] overflow-hidden text-white">
                         <img
                             src={heroImg}
@@ -51,13 +54,12 @@ export default function DevotionalPage() {
                             </h1>
 
                             <p className="mt-6 max-w-2xl text-base leading-7 text-white/85 sm:text-lg sm:leading-8 md:text-xl md:leading-9">
-                                Read, reflect, pray — let scripture set the
+                                Read, reflect, pray - let scripture set the
                                 rhythm of your day.
                             </p>
                         </div>
                     </section>
 
-                    {/* VERSE OF THE DAY */}
                     <section className="mx-auto mt-20 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="relative overflow-hidden rounded-[32px] shadow-2xl">
                             <img
@@ -76,18 +78,17 @@ export default function DevotionalPage() {
                                     </span>
 
                                     <blockquote className="mt-5 max-w-3xl font-serif text-3xl font-semibold leading-tight text-white sm:text-4xl md:text-5xl">
-                                        “{verseOfTheDay.text}”
+                                        "{currentVerseOfTheDay.text}"
                                     </blockquote>
 
                                     <cite className="mt-6 block text-sm not-italic tracking-[0.08em] text-white/80">
-                                        — {verseOfTheDay.reference}
+                                        - {currentVerseOfTheDay.reference}
                                     </cite>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    {/* WEEKLY DEVOTIONALS */}
                     <section className="mx-auto mt-24 w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
                         <div>
                             <span className={sectionLabelClass}>

@@ -5,7 +5,7 @@ import {
   announcements,
   church,
   sermons,
-  verseOfTheDay,
+  verseOfTheDay as fallbackVerseOfTheDay,
   worshipSchedule,
 } from "@/data/site";
 import heroImg from "@/assets/hero-worship.jpg";
@@ -25,9 +25,10 @@ const primaryButtonClass =
 const secondaryButtonClass =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-[#12097f]/20 bg-white px-5 py-3 text-sm font-semibold text-[#12097f] shadow-sm transition hover:border-[#12097f]/35 hover:bg-[#12097f]/5";
 
-export default function Home() {
+export default function Home({ verseOfTheDay = fallbackVerseOfTheDay }) {
   const featuredSermon = sermons.find((sermon) => sermon.featured) || sermons[0];
   const featuredAnnouncement = announcements.find((announcement) => announcement.featured) || announcements[0];
+  const currentVerseOfTheDay = verseOfTheDay ?? fallbackVerseOfTheDay;
 
   return (
     <>
@@ -122,10 +123,10 @@ export default function Home() {
                 Verse of the Day
               </span>
               <blockquote className="mx-auto mt-5 max-w-4xl font-serif text-2xl leading-tight text-white sm:text-3xl md:text-4xl">
-                "{verseOfTheDay.text}"
+                "{currentVerseOfTheDay.text}"
               </blockquote>
               <cite className="mt-6 block text-sm not-italic tracking-[0.08em] text-white/75">
-                {verseOfTheDay.reference}
+                {currentVerseOfTheDay.reference}
               </cite>
             </div>
           </section>
